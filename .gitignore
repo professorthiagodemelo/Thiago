@@ -1,0 +1,6 @@
+__pycache__/
+cache/
+errors.log
+report.md
+data.json
+sources.txt
