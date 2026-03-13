@@ -1,2 +1,6 @@
 anthropic
-tavily-python
+duckduckgo-search>=7.0
+trafilatura
+beautifulsoup4
+requests
+lxml
