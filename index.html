@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Fabbrica de Mídia — Agência de marketing B2B para marcas que competem por resultado, não por preço. Branding, social media, campanhas e tráfego pago.">
+  <title>Fabbrica de Mídia — Marketing para quem compete por resultado</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ========================================
+       RESET & BASE
+    ======================================== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      background-color: #080808;
+      color: #F0EDE8;
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ========================================
+       TYPOGRAPHY
+    ======================================== */
+    h1, h2, h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .mono {
+      font-family: 'Space Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      font-size: 0.75rem;
+    }
+
+    /* ========================================
+       LAYOUT
+    ======================================== */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    section {
+      padding: 140px 0;
+      position: relative;
+    }
+
+    /* ========================================
+       ACCENT COLORS
+    ======================================== */
+    .accent { color: #C9863A; }
+    .bg-surface { background-color: #141414; }
+    .bg-dark { background-color: #0c0c0c; }
+
+    /* ========================================
+       CTA BUTTON
+    ======================================== */
+    .cta {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #080808;
+      background-color: #C9863A;
+      padding: 18px 40px;
+      text-decoration: none;
+      border: 2px solid #C9863A;
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+      transition: color 0.4s ease, background-color 0.4s ease;
+      z-index: 1;
+    }
+
+    .cta::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background-color: #080808;
+      transition: left 0.4s ease;
+      z-index: -1;
+    }
+
+    .cta:hover {
+      color: #C9863A;
+      background-color: transparent;
+    }
+
+    .cta:hover::before {
+      left: 0;
+    }
+
+    .cta--outline {
+      background-color: transparent;
+      color: #C9863A;
+    }
+
+    .cta--outline::before {
+      background-color: #C9863A;
+    }
+
+    .cta--outline:hover {
+      color: #080808;
+      background-color: #C9863A;
+    }
+
+    /* ========================================
+       HERO
+    ======================================== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .hero__grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      width: 100%;
+    }
+
+    .hero__content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero__label {
+      color: #C9863A;
+      margin-bottom: 2rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.8s ease forwards;
+    }
+
+    .hero__headline {
+      font-size: clamp(2.8rem, 5.5vw, 5.2rem);
+      font-weight: 800;
+      color: #F0EDE8;
+      margin-bottom: 2rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.8s ease 0.15s forwards;
+    }
+
+    .hero__sub {
+      font-size: 1.15rem;
+      color: rgba(240, 237, 232, 0.6);
+      max-width: 520px;
+      margin-bottom: 3rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.8s ease 0.3s forwards;
+    }
+
+    .hero__cta {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.8s ease 0.45s forwards;
+    }
+
+    .hero__visual {
+      position: relative;
+      height: 100%;
+      min-height: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero__shape {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border: 1px solid rgba(201, 134, 58, 0.2);
+      transform: rotate(45deg);
+    }
+
+    .hero__shape--1 {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    .hero__shape--2 {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(45deg) scale(0.7);
+      border-color: rgba(201, 134, 58, 0.35);
+    }
+
+    .hero__shape--3 {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(45deg) scale(0.4);
+      border-color: rgba(201, 134, 58, 0.5);
+      background: linear-gradient(135deg, rgba(201, 134, 58, 0.08), transparent);
+    }
+
+    .hero__accent-line {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #C9863A, transparent);
+      opacity: 0.3;
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ========================================
+       RUPTURA
+    ======================================== */
+    .ruptura {
+      background-color: #0c0c0c;
+    }
+
+    .ruptura__content {
+      max-width: 760px;
+    }
+
+    .ruptura__text {
+      font-size: 1.2rem;
+      line-height: 1.9;
+      margin-bottom: 2.5rem;
+      color: rgba(240, 237, 232, 0.75);
+    }
+
+    .ruptura__text strong {
+      color: #C9863A;
+      font-weight: 400;
+    }
+
+    .ruptura__divider {
+      width: 60px;
+      height: 1px;
+      background-color: #C9863A;
+      margin-bottom: 3rem;
+    }
+
+    /* ========================================
+       SERVICOS
+    ======================================== */
+    .servicos__header {
+      margin-bottom: 5rem;
+    }
+
+    .servicos__title {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      margin-bottom: 1rem;
+    }
+
+    .servicos__grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+
+    .servico-card {
+      padding: 3rem;
+      border-bottom: 1px solid rgba(201, 134, 58, 0.1);
+      border-right: 1px solid rgba(201, 134, 58, 0.1);
+      transition: background-color 0.4s ease;
+      position: relative;
+    }
+
+    .servico-card:hover {
+      background-color: #141414;
+    }
+
+    .servico-card:nth-child(even) {
+      border-right: none;
+    }
+
+    .servico-card:nth-last-child(-n+2) {
+      border-bottom: none;
+    }
+
+    .servico-card__number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: rgba(201, 134, 58, 0.2);
+      margin-bottom: 1rem;
+      line-height: 1;
+    }
+
+    .servico-card__title {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #C9863A;
+      margin-bottom: 1rem;
+    }
+
+    .servico-card__desc {
+      font-size: 0.95rem;
+      color: rgba(240, 237, 232, 0.6);
+      line-height: 1.6;
+    }
+
+    /* ========================================
+       PARA QUEM
+    ======================================== */
+    .paraquem {
+      background-color: #0c0c0c;
+    }
+
+    .paraquem__header {
+      margin-bottom: 5rem;
+    }
+
+    .paraquem__title {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+    }
+
+    .paraquem__grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+
+    .paraquem__col {
+      padding: 3rem;
+    }
+
+    .paraquem__col--sim {
+      border-left: 3px solid #C9863A;
+    }
+
+    .paraquem__col--nao {
+      border-left: 3px solid #C0392B;
+      background-color: rgba(192, 57, 43, 0.03);
+    }
+
+    .paraquem__col-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 2rem;
+    }
+
+    .paraquem__col--sim .paraquem__col-title { color: #C9863A; }
+    .paraquem__col--nao .paraquem__col-title { color: #C0392B; }
+
+    .paraquem__item {
+      font-size: 1rem;
+      margin-bottom: 1.2rem;
+      padding-left: 1.5rem;
+      position: relative;
+      color: rgba(240, 237, 232, 0.7);
+    }
+
+    .paraquem__item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.6rem;
+      width: 6px;
+      height: 6px;
+    }
+
+    .paraquem__col--sim .paraquem__item::before {
+      background-color: #C9863A;
+    }
+
+    .paraquem__col--nao .paraquem__item::before {
+      background-color: #C0392B;
+    }
+
+    /* ========================================
+       PROCESSO
+    ======================================== */
+    .processo__header {
+      margin-bottom: 5rem;
+    }
+
+    .processo__title {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      margin-bottom: 1rem;
+    }
+
+    .processo__steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      position: relative;
+    }
+
+    .processo__steps::before {
+      content: '';
+      position: absolute;
+      top: 2.5rem;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, #C9863A, rgba(201, 134, 58, 0.1));
+    }
+
+    .passo {
+      position: relative;
+      padding-top: 4rem;
+    }
+
+    .passo__number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: #C9863A;
+      line-height: 1;
+      margin-bottom: 1.5rem;
+    }
+
+    .passo__title {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #F0EDE8;
+      margin-bottom: 1rem;
+    }
+
+    .passo__desc {
+      font-size: 0.9rem;
+      color: rgba(240, 237, 232, 0.55);
+      line-height: 1.6;
+    }
+
+    /* ========================================
+       PROVA SOCIAL
+    ======================================== */
+    .prova {
+      background-color: #0c0c0c;
+    }
+
+    .prova__header {
+      margin-bottom: 5rem;
+    }
+
+    .prova__title {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .prova__sub {
+      font-size: 1.1rem;
+      color: rgba(240, 237, 232, 0.5);
+      max-width: 600px;
+    }
+
+    .prova__sectors {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .prova__sector {
+      padding: 2.5rem;
+      border: 1px solid rgba(201, 134, 58, 0.12);
+      border-radius: 2px;
+      transition: border-color 0.4s ease, background-color 0.4s ease;
+    }
+
+    .prova__sector:hover {
+      border-color: rgba(201, 134, 58, 0.4);
+      background-color: #141414;
+    }
+
+    .prova__sector-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #F0EDE8;
+      margin-bottom: 0.75rem;
+    }
+
+    .prova__sector-desc {
+      font-size: 0.85rem;
+      color: rgba(240, 237, 232, 0.45);
+    }
+
+    .prova__trust {
+      margin-top: 5rem;
+      padding: 3rem;
+      background-color: #141414;
+      border-radius: 2px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      text-align: center;
+    }
+
+    .prova__stat-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #C9863A;
+      margin-bottom: 0.5rem;
+    }
+
+    .prova__stat-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(240, 237, 232, 0.45);
+    }
+
+    /* ========================================
+       CTA FINAL
+    ======================================== */
+    .cta-final {
+      text-align: center;
+      padding: 160px 0;
+    }
+
+    .cta-final__headline {
+      font-size: clamp(2.2rem, 4.5vw, 4rem);
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cta-final__sub {
+      font-size: 1.1rem;
+      color: rgba(240, 237, 232, 0.5);
+      margin-bottom: 3rem;
+      max-width: 560px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cta-final__form {
+      display: flex;
+      max-width: 480px;
+      margin: 0 auto;
+      gap: 0;
+    }
+
+    .cta-final__input {
+      flex: 1;
+      padding: 18px 24px;
+      background-color: #141414;
+      border: 1px solid rgba(201, 134, 58, 0.2);
+      border-right: none;
+      border-radius: 2px 0 0 2px;
+      color: #F0EDE8;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+
+    .cta-final__input::placeholder {
+      color: rgba(240, 237, 232, 0.3);
+    }
+
+    .cta-final__input:focus {
+      border-color: #C9863A;
+    }
+
+    .cta-final__submit {
+      padding: 18px 32px;
+      background-color: #C9863A;
+      border: 1px solid #C9863A;
+      border-radius: 0 2px 2px 0;
+      color: #080808;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .cta-final__submit:hover {
+      background-color: transparent;
+      color: #C9863A;
+    }
+
+    .cta-final__alt {
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      color: rgba(240, 237, 232, 0.35);
+    }
+
+    .cta-final__alt a {
+      color: #C9863A;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(201, 134, 58, 0.3);
+      transition: border-color 0.3s ease;
+    }
+
+    .cta-final__alt a:hover {
+      border-color: #C9863A;
+    }
+
+    /* ========================================
+       FOOTER
+    ======================================== */
+    .footer {
+      padding: 3rem 0;
+      border-top: 1px solid rgba(201, 134, 58, 0.1);
+    }
+
+    .footer__inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer__logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #F0EDE8;
+    }
+
+    .footer__info {
+      display: flex;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    .footer__link {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: rgba(240, 237, 232, 0.4);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .footer__link:hover {
+      color: #C9863A;
+    }
+
+    /* ========================================
+       SCROLL ANIMATIONS
+    ======================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========================================
+       RESPONSIVE
+    ======================================== */
+    @media (max-width: 1024px) {
+      section { padding: 100px 0; }
+
+      .hero__grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .hero__visual {
+        display: none;
+      }
+
+      .servicos__grid {
+        grid-template-columns: 1fr;
+      }
+
+      .servico-card {
+        border-right: none;
+      }
+
+      .servico-card:last-child {
+        border-bottom: none;
+      }
+
+      .processo__steps {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .processo__steps::before {
+        display: none;
+      }
+
+      .prova__sectors {
+        grid-template-columns: 1fr;
+      }
+
+      .prova__trust {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      section { padding: 80px 0; }
+
+      .hero { min-height: auto; padding: 120px 0 80px; }
+
+      .paraquem__grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .processo__steps {
+        grid-template-columns: 1fr;
+      }
+
+      .cta-final { padding: 100px 0; }
+
+      .cta-final__form {
+        flex-direction: column;
+      }
+
+      .cta-final__input {
+        border-right: 1px solid rgba(201, 134, 58, 0.2);
+        border-radius: 2px;
+      }
+
+      .cta-final__submit {
+        border-radius: 2px;
+      }
+
+      .footer__inner {
+        flex-direction: column;
+        gap: 1.5rem;
+        text-align: center;
+      }
+
+      .footer__info {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+
+    @media (max-width: 375px) {
+      .container { padding: 0 1.25rem; }
+      .hero__headline { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================
+       HERO
+  ======================================== -->
+  <header class="hero" role="banner">
+    <div class="container">
+      <div class="hero__grid">
+        <div class="hero__content">
+          <p class="hero__label mono">Fabbrica de Mídia — Caxias do Sul, RS</p>
+          <h1 class="hero__headline">Marcas que faturam mais não escolhem a agência <span class="accent">mais barata.</span></h1>
+          <p class="hero__sub">Estratégia de marketing e produção criativa para empresas que investem a partir de R$5 mil/mês em publicidade — e exigem retorno proporcional.</p>
+          <div class="hero__cta">
+            <a href="#contato" class="cta">Agendar diagnóstico</a>
+          </div>
+        </div>
+        <div class="hero__visual" aria-hidden="true">
+          <div class="hero__shape hero__shape--1"></div>
+          <div class="hero__shape hero__shape--2"></div>
+          <div class="hero__shape hero__shape--3"></div>
+        </div>
+      </div>
+    </div>
+    <div class="hero__accent-line"></div>
+  </header>
+
+  <main role="main">
+
+    <!-- ========================================
+         RUPTURA
+    ======================================== -->
+    <section class="ruptura" aria-label="Posicionamento">
+      <div class="container">
+        <div class="ruptura__content reveal">
+          <div class="ruptura__divider"></div>
+          <p class="ruptura__text">
+            A maioria das agências vende pacote de posts. Entrega um calendário de conteúdo genérico, roda um tráfego sem estratégia e manda um relatório bonito no final do mês. <strong>O faturamento do cliente? Não muda.</strong>
+          </p>
+          <p class="ruptura__text">
+            A diferença entre marketing que funciona e marketing decorativo está em uma palavra: <strong>estratégia comercial.</strong> Quem cria sem entender o processo de venda do cliente está apenas produzindo barulho.
+          </p>
+          <p class="ruptura__text">
+            A Fabbrica existe para empresas que já entenderam isso. Que não querem mais trocar de agência a cada seis meses. <strong>Que querem um parceiro que pensa junto — e cobra por isso.</strong>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================
+         SERVIÇOS
+    ======================================== -->
+    <section class="servicos" id="servicos" aria-label="Serviços">
+      <div class="container">
+        <div class="servicos__header reveal">
+          <p class="mono accent" style="margin-bottom: 1rem;">O que fazemos</p>
+          <h2 class="servicos__title">Cada entrega é uma <span class="accent">decisão estratégica.</span></h2>
+        </div>
+        <div class="servicos__grid">
+          <div class="servico-card reveal">
+            <div class="servico-card__number">01</div>
+            <h3 class="servico-card__title">Branding</h3>
+            <p class="servico-card__desc">Construção de marca com posicionamento claro — para que seu público saiba exatamente por que você é a melhor opção, não a mais barata.</p>
+          </div>
+          <div class="servico-card reveal">
+            <div class="servico-card__number">02</div>
+            <h3 class="servico-card__title">Social Media</h3>
+            <p class="servico-card__desc">Gestão de redes com narrativa comercial. Cada post existe para aproximar o cliente certo da conversa de venda.</p>
+          </div>
+          <div class="servico-card reveal">
+            <div class="servico-card__number">03</div>
+            <h3 class="servico-card__title">Copywriting</h3>
+            <p class="servico-card__desc">Textos que vendem porque entendem o que seu comprador precisa ouvir antes de decidir — não o que sua marca quer dizer.</p>
+          </div>
+          <div class="servico-card reveal">
+            <div class="servico-card__number">04</div>
+            <h3 class="servico-card__title">Estratégia de Campanha</h3>
+            <p class="servico-card__desc">Planejamento de campanhas com objetivo comercial definido. Sem ação avulsa, sem "vamos testar e ver".</p>
+          </div>
+          <div class="servico-card reveal">
+            <div class="servico-card__number">05</div>
+            <h3 class="servico-card__title">Produção Criativa</h3>
+            <p class="servico-card__desc">Direção de arte, fotografia e vídeo com qualidade de marca premium. Cada peça reforça o valor percebido do seu produto.</p>
+          </div>
+          <div class="servico-card reveal">
+            <div class="servico-card__number">06</div>
+            <h3 class="servico-card__title">Tráfego Pago</h3>
+            <p class="servico-card__desc">Mídia paga gerida com foco em CAC e ROAS. Otimização contínua baseada em dados reais, não em métricas de vaidade.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================
+         PARA QUEM
+    ======================================== -->
+    <section class="paraquem" aria-label="Para quem é">
+      <div class="container">
+        <div class="paraquem__header reveal">
+          <p class="mono accent" style="margin-bottom: 1rem;">Filtro de entrada</p>
+          <h2 class="paraquem__title">Não somos para <span class="accent">todo mundo.</span></h2>
+        </div>
+        <div class="paraquem__grid">
+          <div class="paraquem__col paraquem__col--sim reveal">
+            <p class="paraquem__col-title">Para quem faz sentido</p>
+            <p class="paraquem__item">Empresas de alimentos, bebidas, beleza, saúde ou bem-estar com faturamento consistente</p>
+            <p class="paraquem__item">Marcas que investem no mínimo R$5 mil/mês em publicidade e querem retorno mensurável</p>
+            <p class="paraquem__item">CEOs e diretores de marketing que já passaram por 2 ou 3 agências e sabem o que não funciona</p>
+            <p class="paraquem__item">Empresas que entendem que estratégia de marketing não é commodity — e não compram por preço</p>
+            <p class="paraquem__item">Negócios que querem um parceiro de longo prazo, não um fornecedor descartável</p>
+          </div>
+          <div class="paraquem__col paraquem__col--nao reveal">
+            <p class="paraquem__col-title">Para quem não faz sentido</p>
+            <p class="paraquem__item">Varejo que compete exclusivamente por preço e promoção</p>
+            <p class="paraquem__item">Empresas que buscam "a agência mais em conta" ou pedem orçamento em 5 lugares para comparar o menor</p>
+            <p class="paraquem__item">Negócios que não têm verba definida para marketing e tratam publicidade como gasto, não investimento</p>
+            <p class="paraquem__item">Quem quer "apenas uns posts" sem estratégia por trás</p>
+            <p class="paraquem__item">Marcas que esperam resultados mágicos em 30 dias sem comprometimento estratégico</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================
+         PROCESSO
+    ======================================== -->
+    <section class="processo" aria-label="Nosso processo">
+      <div class="container">
+        <div class="processo__header reveal">
+          <p class="mono accent" style="margin-bottom: 1rem;">Como trabalhamos</p>
+          <h2 class="processo__title">Quatro etapas. <span class="accent">Zero improviso.</span></h2>
+        </div>
+        <div class="processo__steps">
+          <div class="passo reveal">
+            <div class="passo__number">01</div>
+            <h3 class="passo__title">Diagnóstico Estratégico</h3>
+            <p class="passo__desc">Analisamos seu mercado, concorrência e processo comercial antes de pensar em qualquer peça criativa. Marketing sem diagnóstico é achismo.</p>
+          </div>
+          <div class="passo reveal">
+            <div class="passo__number">02</div>
+            <h3 class="passo__title">Planejamento</h3>
+            <p class="passo__desc">Definimos canais, mensagens e metas com base no diagnóstico. Cada ação tem um objetivo comercial claro e um indicador de sucesso.</p>
+          </div>
+          <div class="passo reveal">
+            <div class="passo__number">03</div>
+            <h3 class="passo__title">Execução Criativa</h3>
+            <p class="passo__desc">Produção de alto nível em branding, conteúdo, campanhas e tráfego. Tudo integrado, tudo alinhado com a estratégia definida.</p>
+          </div>
+          <div class="passo reveal">
+            <div class="passo__number">04</div>
+            <h3 class="passo__title">Otimização Contínua</h3>
+            <p class="passo__desc">Reuniões mensais com análise de dados reais. Ajustamos o que precisa, escalamos o que funciona. Sem relatório cosmético.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================
+         PROVA SOCIAL
+    ======================================== -->
+    <section class="prova" aria-label="Setores atendidos">
+      <div class="container">
+        <div class="prova__header reveal">
+          <p class="mono accent" style="margin-bottom: 1rem;">Setores que atendemos</p>
+          <h2 class="prova__title">Experiência <span class="accent">onde importa.</span></h2>
+          <p class="prova__sub">Atuamos com foco em segmentos onde sabemos gerar resultado. Conhecemos os ciclos de venda, os públicos e os canais que funcionam.</p>
+        </div>
+        <div class="prova__sectors">
+          <div class="prova__sector reveal">
+            <h3 class="prova__sector-name">Food & Beverage</h3>
+            <p class="prova__sector-desc">Indústrias, restaurantes e marcas de alimentos que precisam de posicionamento premium e comunicação que converte.</p>
+          </div>
+          <div class="prova__sector reveal">
+            <h3 class="prova__sector-name">Beleza</h3>
+            <p class="prova__sector-desc">Marcas de cosméticos, estética e cuidados pessoais que competem por valor percebido, não por desconto.</p>
+          </div>
+          <div class="prova__sector reveal">
+            <h3 class="prova__sector-name">Saúde & Bem-estar</h3>
+            <p class="prova__sector-desc">Clínicas, laboratórios e marcas health que exigem comunicação técnica com apelo comercial.</p>
+          </div>
+        </div>
+        <div class="prova__trust reveal">
+          <div>
+            <div class="prova__stat-value">R$5k+</div>
+            <p class="prova__stat-label">Investimento mínimo mensal</p>
+          </div>
+          <div>
+            <div class="prova__stat-value">B2B</div>
+            <p class="prova__stat-label">Foco de atuação</p>
+          </div>
+          <div>
+            <div class="prova__stat-value">Nacional</div>
+            <p class="prova__stat-label">Atendimento em todo o Brasil</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================
+         CTA FINAL
+    ======================================== -->
+    <section class="cta-final" id="contato" aria-label="Contato">
+      <div class="container">
+        <div class="reveal">
+          <p class="mono accent" style="margin-bottom: 1.5rem;">Próximo passo</p>
+          <h2 class="cta-final__headline">Se você chegou até aqui, já sabe que precisa de <span class="accent">algo diferente.</span></h2>
+          <p class="cta-final__sub">Agende um diagnóstico gratuito de 30 minutos. Sem compromisso, sem slide deck genérico. Só uma conversa sobre o seu negócio.</p>
+          <form class="cta-final__form" action="#" method="POST" onsubmit="return false;">
+            <input type="text" class="cta-final__input" placeholder="Seu WhatsApp com DDD" aria-label="Número de WhatsApp" required>
+            <button type="submit" class="cta-final__submit">Agendar agora</button>
+          </form>
+          <p class="cta-final__alt">Prefere outro canal? <a href="mailto:contato@fabricademidia.com.br">Envie um e-mail</a></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================
+       FOOTER
+  ======================================== -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer__inner">
+        <div class="footer__logo">Fabbrica de Mídia</div>
+        <div class="footer__info">
+          <span class="footer__link">Caxias do Sul, RS</span>
+          <a href="mailto:contato@fabricademidia.com.br" class="footer__link">contato@fabricademidia.com.br</a>
+          <a href="https://www.linkedin.com/company/fabricademidia" class="footer__link" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================
+       SCROLL REVEAL SCRIPT
+  ======================================== -->
+  <script defer>
+    document.addEventListener('DOMContentLoaded', function() {
+      var reveals = document.querySelectorAll('.reveal');
+
+      if ('IntersectionObserver' in window) {
+        var observer = new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, {
+          threshold: 0.15,
+          rootMargin: '0px 0px -40px 0px'
+        });
+
+        reveals.forEach(function(el) {
+          observer.observe(el);
+        });
+      } else {
+        reveals.forEach(function(el) {
+          el.classList.add('visible');
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>
