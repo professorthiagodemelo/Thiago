@@ -2,9 +2,10 @@
 """
 Deep Research Agent — Agente de Pesquisa Profunda
 Uses Claude + DuckDuckGo + web scraping to research topics autonomously.
-Only requires ANTHROPIC_API_KEY in environment.
+Only requires ANTHROPIC_API_KEY in environment (or .env file).
 """
 
+import argparse
 import hashlib
 import json
 import logging
@@ -18,6 +19,12 @@ import requests
 import trafilatura
 from bs4 import BeautifulSoup
 from duckduckgo_search import DDGS
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass  # python-dotenv is optional
 
 # ---------------------------------------------------------------------------
 # Logging — errors go to errors.log, progress goes to stdout
@@ -40,6 +47,11 @@ HEADERS = [
     {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"},
     {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"},
 ]
+
+DEFAULT_MODEL = "claude-sonnet-4-6"
+MAX_RETRIES = 3
+INITIAL_RETRY_DELAY = 2  # seconds
+CONTENT_TRUNCATE_LENGTH = 3000
 
 # ---------------------------------------------------------------------------
 # Prompts — exactly as specified
@@ -250,31 +262,125 @@ def fetch_page_content(url: str) -> str | None:
 
 
 # ---------------------------------------------------------------------------
-# Claude calls
+# Claude client — lazy init with API key validation
 # ---------------------------------------------------------------------------
 
-client = anthropic.Anthropic()
+_client = None
+
+_token_usage = {
+    "total_input_tokens": 0,
+    "total_output_tokens": 0,
+    "call_count": 0,
+}
+
+
+def _validate_api_key():
+    """Check that ANTHROPIC_API_KEY is set before proceeding."""
+    key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    if not key:
+        print("ERROR: ANTHROPIC_API_KEY not found.")
+        print("Set it via environment variable or create a .env file with:")
+        print('  ANTHROPIC_API_KEY="sk-ant-..."')
+        sys.exit(1)
+
+
+def _get_client() -> anthropic.Anthropic:
+    """Lazily initialize the Anthropic client."""
+    global _client
+    if _client is None:
+        _validate_api_key()
+        _client = anthropic.Anthropic()
+    return _client
 
 
 def _call_claude(prompt: str, max_tokens: int = 2000) -> str:
-    """Call Claude and return the text response."""
-    resp = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=max_tokens,
-        messages=[{"role": "user", "content": prompt}],
-    )
-    return resp.content[0].text
+    """Call Claude with retry logic and token tracking."""
+    model = os.environ.get("CLAUDE_MODEL", DEFAULT_MODEL)
+    delay = INITIAL_RETRY_DELAY
+    last_error = None
 
+    for attempt in range(1, MAX_RETRIES + 1):
+        try:
+            resp = _get_client().messages.create(
+                model=model,
+                max_tokens=max_tokens,
+                messages=[{"role": "user", "content": prompt}],
+            )
+            # Track tokens
+            _token_usage["call_count"] += 1
+            _token_usage["total_input_tokens"] += resp.usage.input_tokens
+            _token_usage["total_output_tokens"] += resp.usage.output_tokens
+
+            return resp.content[0].text
+        except anthropic.RateLimitError as e:
+            last_error = e
+            log.error("Rate limited (attempt %d/%d): %s", attempt, MAX_RETRIES, e)
+            print(f"  [retry] Rate limited, waiting {delay}s (attempt {attempt}/{MAX_RETRIES})")
+            time.sleep(delay)
+            delay *= 2
+        except anthropic.APIStatusError as e:
+            if e.status_code >= 500:
+                last_error = e
+                log.error("API server error (attempt %d/%d): %s", attempt, MAX_RETRIES, e)
+                print(f"  [retry] Server error, waiting {delay}s (attempt {attempt}/{MAX_RETRIES})")
+                time.sleep(delay)
+                delay *= 2
+            else:
+                raise
+
+    raise last_error
+
+
+def _print_token_summary():
+    """Print total token usage across all Claude calls."""
+    u = _token_usage
+    total = u["total_input_tokens"] + u["total_output_tokens"]
+    print(f"\n--- Token Usage Summary ---")
+    print(f"  API calls:     {u['call_count']}")
+    print(f"  Input tokens:  {u['total_input_tokens']:,}")
+    print(f"  Output tokens: {u['total_output_tokens']:,}")
+    print(f"  Total tokens:  {total:,}")
+
+
+# ---------------------------------------------------------------------------
+# JSON parsing — robust
+# ---------------------------------------------------------------------------
 
 def _parse_json_response(text: str) -> dict:
-    """Parse JSON from Claude's response, tolerating markdown fences."""
+    """Parse JSON from Claude's response, tolerating markdown fences and extra text."""
     text = text.strip()
+
+    # Strip markdown fences (```json ... ``` or ``` ... ```)
     if text.startswith("```"):
-        # Remove ```json ... ``` wrapper
-        lines = text.split("\n")
-        lines = [l for l in lines if not l.strip().startswith("```")]
-        text = "\n".join(lines)
-    return json.loads(text)
+        first_newline = text.find("\n")
+        if first_newline != -1:
+            text = text[first_newline + 1:]
+        if text.rstrip().endswith("```"):
+            text = text.rstrip()[:-3]
+        text = text.strip()
+
+    # Try direct parse first
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+
+    # Fallback: find the first { ... } block using brace matching
+    start = text.find("{")
+    if start != -1:
+        depth = 0
+        for i in range(start, len(text)):
+            if text[i] == "{":
+                depth += 1
+            elif text[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    try:
+                        return json.loads(text[start:i + 1])
+                    except json.JSONDecodeError:
+                        break
+
+    raise json.JSONDecodeError("No valid JSON found in response", text, 0)
 
 
 # ---------------------------------------------------------------------------
@@ -300,31 +406,48 @@ def decide_next_query(
     gaps: list[str],
     collected: list[dict],
 ) -> str | None:
-    """Ask Claude to decide the next search query."""
+    """Ask Claude to decide the next search query. Retries once on parse failure,
+    then falls back to a gap-based query."""
     prompt = DECIDE_PROMPT.format(
         topic=topic,
         history=json.dumps(history, ensure_ascii=False),
         collected_summary=_summarize_collected(collected),
         gaps=json.dumps(gaps, ensure_ascii=False),
     )
-    raw = _call_claude(prompt, max_tokens=500)
-    try:
-        decision = _parse_json_response(raw)
-        next_q = decision.get("next_query")
-        reasoning = decision.get("reasoning", "")
-        if reasoning:
-            print(f"  Reasoning: {reasoning}")
-        return next_q
-    except (json.JSONDecodeError, KeyError) as e:
-        log.error("Failed to parse decide response: %s — raw: %s", e, raw[:500])
-        return None
+
+    # Try up to 2 times for valid JSON
+    for attempt in range(2):
+        raw = _call_claude(prompt, max_tokens=500)
+        try:
+            decision = _parse_json_response(raw)
+            next_q = decision.get("next_query")
+            reasoning = decision.get("reasoning", "")
+            if reasoning:
+                print(f"  Reasoning: {reasoning}")
+            return next_q
+        except (json.JSONDecodeError, KeyError) as e:
+            log.error(
+                "Failed to parse decide response (attempt %d): %s — raw: %s",
+                attempt + 1, e, raw[:500],
+            )
+            if attempt == 0:
+                print("  [warning] Failed to parse query decision, retrying...")
+
+    # Fallback: use the first gap as a search query
+    usable_gaps = [g for g in gaps if g not in history and g != "initial research needed"]
+    if usable_gaps:
+        fallback = f"{topic} {usable_gaps[0]}"
+        print(f"  [fallback] Using gap-based query: {fallback}")
+        return fallback
+
+    log.error("decide_next_query: no parseable response and no usable gaps")
+    return None
 
 
 def analyze_batch(
     results: list[dict],
     topic: str,
     query: str,
-    context: list[dict],
 ) -> dict:
     """Ask Claude to analyze a batch of search results."""
     # Build results text with full content where available
@@ -332,9 +455,10 @@ def analyze_batch(
     for i, r in enumerate(results, 1):
         entry = f"[{i}] {r['title']}\n    URL: {r['url']}\n    Snippet: {r['snippet']}"
         if r.get("full_content"):
-            # Truncate to avoid exceeding context
-            content = r["full_content"][:3000]
-            entry += f"\n    Full content (truncated): {content}"
+            content = r["full_content"]
+            if len(content) > CONTENT_TRUNCATE_LENGTH:
+                content = content[:CONTENT_TRUNCATE_LENGTH] + "\n[TRUNCATED]"
+            entry += f"\n    Full content: {content}"
         results_text.append(entry)
 
     prompt = ANALYZE_PROMPT.format(
@@ -366,7 +490,7 @@ def generate_report(collected_data: list[dict], topic: str) -> str:
             "round": entry["round"],
             "query": entry["query"],
             "analysis": entry["analysis"],
-            "new_gaps": entry["new_gaps"],
+            "new_gaps": entry.get("new_gaps", []),
             "results_summary": [
                 {
                     "title": r.get("title", ""),
@@ -397,8 +521,11 @@ def research_loop(topic: str, max_rounds: int = 8) -> str:
     collected_data = []
     search_history = []
     gaps = ["initial research needed"]
+    round_times = []
+    loop_start = time.time()
 
     for round_num in range(max_rounds):
+        round_start = time.time()
 
         # 1. Claude decides what to search
         next_query = decide_next_query(
@@ -430,7 +557,6 @@ def research_loop(topic: str, max_rounds: int = 8) -> str:
             results=search_results,
             topic=topic,
             query=next_query,
-            context=collected_data,
         )
 
         # 5. Update state
@@ -450,6 +576,22 @@ def research_loop(topic: str, max_rounds: int = 8) -> str:
         print(f"  Found: {insights_preview}...")
         print(f"  Still missing: {gaps}")
 
+        # 7. Timing
+        round_elapsed = time.time() - round_start
+        round_times.append(round_elapsed)
+        avg_round = sum(round_times) / len(round_times)
+        remaining_rounds = max_rounds - (round_num + 1)
+        est_remaining = avg_round * remaining_rounds
+        total_elapsed = time.time() - loop_start
+        print(
+            f"  Time: {round_elapsed:.1f}s this round | "
+            f"{total_elapsed:.1f}s total | "
+            f"~{est_remaining:.0f}s estimated remaining"
+        )
+
+        # 8. Intermediate save
+        _save_intermediate(collected_data, round_num + 1, max_rounds, gaps)
+
         if not analysis.get("continue_research", True):
             print("\nAgent decided research is sufficient.")
             break
@@ -468,15 +610,8 @@ def research_loop(topic: str, max_rounds: int = 8) -> str:
 # Output saving
 # ---------------------------------------------------------------------------
 
-def _save_outputs(report: str, collected_data: list[dict]):
-    """Save report.md, data.json, and sources.txt."""
-
-    # report.md
-    with open("report.md", "w", encoding="utf-8") as f:
-        f.write(report)
-    print("Saved: report.md")
-
-    # data.json — strip full_content to keep file manageable
+def _export_data(collected_data: list[dict]) -> list[dict]:
+    """Export collected data, stripping full_content for manageable file size."""
     export_data = []
     for entry in collected_data:
         export_entry = dict(entry)
@@ -490,7 +625,42 @@ def _save_outputs(report: str, collected_data: list[dict]):
             for r in entry.get("results", [])
         ]
         export_data.append(export_entry)
+    return export_data
 
+
+def _save_intermediate(
+    collected_data: list[dict],
+    current_round: int,
+    max_rounds: int,
+    gaps: list[str],
+):
+    """Save data.json and progress.json after each round."""
+    export_data = _export_data(collected_data)
+
+    with open("data.json", "w", encoding="utf-8") as f:
+        json.dump(export_data, f, ensure_ascii=False, indent=2)
+
+    progress = {
+        "current_round": current_round,
+        "max_rounds": max_rounds,
+        "queries_executed": [e["query"] for e in collected_data],
+        "remaining_gaps": gaps,
+        "status": "in_progress",
+    }
+    with open("progress.json", "w", encoding="utf-8") as f:
+        json.dump(progress, f, ensure_ascii=False, indent=2)
+
+
+def _save_outputs(report: str, collected_data: list[dict]):
+    """Save report.md, data.json, and sources.txt."""
+
+    # report.md
+    with open("report.md", "w", encoding="utf-8") as f:
+        f.write(report)
+    print("Saved: report.md")
+
+    # data.json
+    export_data = _export_data(collected_data)
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(export_data, f, ensure_ascii=False, indent=2)
     print("Saved: data.json")
@@ -513,19 +683,51 @@ def _save_outputs(report: str, collected_data: list[dict]):
 # Entry point
 # ---------------------------------------------------------------------------
 
-if __name__ == "__main__":
-    topic = (
-        "Caxias do Sul RS planejamento urbano infraestrutura dados 2024"
-        if len(sys.argv) < 2
-        else " ".join(sys.argv[1:])
+def main():
+    parser = argparse.ArgumentParser(description="Deep Research Agent")
+    parser.add_argument(
+        "topic",
+        nargs="*",
+        default=["Caxias do Sul RS planejamento urbano infraestrutura dados 2024"],
+        help="Research topic",
     )
+    parser.add_argument(
+        "--rounds", type=int, default=8, help="Maximum research rounds (default: 8)"
+    )
+    parser.add_argument(
+        "--model", type=str, default=None, help=f"Claude model (default: {DEFAULT_MODEL})"
+    )
+    args = parser.parse_args()
+
+    if args.model:
+        os.environ["CLAUDE_MODEL"] = args.model
+
+    topic = " ".join(args.topic)
+    model = os.environ.get("CLAUDE_MODEL", DEFAULT_MODEL)
 
     print(f"Starting deep research on: {topic}")
+    print(f"Model: {model}")
+    print(f"Max rounds: {args.rounds}")
     print("=" * 60)
 
-    result = research_loop(topic, max_rounds=8)
+    result = research_loop(topic, max_rounds=args.rounds)
 
     print("\n" + "=" * 60)
     print("FINAL REPORT:")
     print("=" * 60)
     print(result)
+
+    # Token usage summary
+    _print_token_summary()
+
+    # Mark progress as complete
+    if os.path.exists("progress.json"):
+        with open("progress.json", "r", encoding="utf-8") as f:
+            progress = json.load(f)
+        progress["status"] = "completed"
+        with open("progress.json", "w", encoding="utf-8") as f:
+            json.dump(progress, f, ensure_ascii=False, indent=2)
+
+
+if __name__ == "__main__":
+    main()

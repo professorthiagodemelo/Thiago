@@ -4,3 +4,5 @@ errors.log
 report.md
 data.json
 sources.txt
+progress.json
+.env
